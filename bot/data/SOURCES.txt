@@ -1,0 +1,17 @@
+goldpetal_mcx_proxy_daily.csv
+Real market data, NOT synthetic. Built 2026-12-05 from:
+  1) COMEX gold futures continuous (GC=F) daily OHLC, Yahoo Finance, 2015-01-01 -> 2026-12-05
+  2) USD/INR daily (USDINR=X), Yahoo Finance, same span (forward-filled over weekends)
+Conversion: Rs/gram = settle_USD x USDINR / 31.1035 (MCX gold tracks import parity).
+GOLDPETAL = 1 gram, so Rs/gram IS the per-lot price. Tick = Rs 1.
+Direct MCX history API (mcxindia.com GetHistoricalData/GetDateWiseBhavCopy) returns 404
+to server-side fetches (needs browser session + anti-forgery cookie), and is capped at
+365 days per query. For exact MCX prints, upload bhavcopy CSVs in the web terminal.
+Validation vs genuine MCX bhavcopy 04-Dec-2026 (embedded page JSON): [{"exp":"31DEC2026","o":12952,"h":13035,"l":12587,"c":13000,"vol":695832},{"exp":"29JAN2027","o":12978,"h":13149,"l":12714,"c":13117,"vol":160184},{"exp":"26FEB2027","o":13077,"h":13250,"l":12821,"c":13214,"vol":54299},{"exp":"31MAR2027","o":13201,"h":13347,"l":12931,"c":13310,"vol":24122}]
+Proxy close 2026-12-04: 2026-12-04,11149.13,11335.09,10836.23,11220.91
+LEVEL CALIBRATION: all Rs values x 1.15855 so the last bar matches the genuine
+MCX GOLDPETAL Dec-2026 settle (Rs 13,000/g, 04-Dec-2026). Uniform multiplicative scaling
+does NOT change any return-based metric (CAGR/Sharpe/drawdown/Calmar) or strategy ranking;
+it only makes price/ATR/equity LEVELS realistic vs live MCX (duty+GST+retail wedge ~10-15%
+over raw import parity). Pre-2024 bars run a few % rich (duty was higher then) — noise
+vs the wedge itself. Proxy last bar now: 2026-12-04,12916.84,13132.28,12554.33,13000

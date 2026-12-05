@@ -2,22 +2,33 @@
 
 Live/paper trading bot + 8-strategy backtester. The backtests pick the most
 profitable low-loss long-term system; the live bot trades that winner
-(on 10y MCX-anchored data: **Supertrend 7,3**, Calmar 1.52 vs 1.28 for buy&hold
-at roughly half the drawdown; Donchian-20+ATR+RSI close behind).
+(on real 12y MCX-calibrated data: **Supertrend 7,3** — CAGR 6.8% at −18.9% MaxDD,
+best risk-adjusted of the tradeable systems; buy&hold makes more but with −33%
+drawdown; Donchian-20+ATR+RSI and MACD trail on Calmar).
 
 ## Quickstart
 
 ```bash
 pip install -r requirements.txt
 cp config.example.yaml config.yaml   # then fill in Shoonya creds (never commit it!)
-python backtest.py --synthetic --years 10      # demo backtest, no data needed
-python backtest.py --csv my_goldpetal_daily.csv --capital 200000
-python shoonya_bot.py --mode paper             # dry run
-python shoonya_bot.py --mode live              # real orders (start small!)
+python backtest.py                               # real MCX-calibrated data (data/), 12y
+python backtest.py --csv my_goldpetal_daily.csv  # ...or your exact MCX bhavcopy CSV
+python backtest.py --synthetic --years 10        # demo data, no download needed
+python shoonya_bot.py --mode paper               # dry run
+python shoonya_bot.py --mode live                # real orders (start small!)
 ```
 
-CSV format: `date,open,high,low,close` (date as `YYYY-MM-DD`). Best source: your
-MCX bhavcopy / Shoonya history export for the exact GOLDPETAL contract.
+CSV format: `date,open,high,low,close` (date as `YYYY-MM-DD`).
+
+## Data (`data/`)
+
+`goldpetal_mcx_proxy_daily.csv` — **real market data, not synthetic**: COMEX gold
+futures (GC=F) daily OHLC × USD/INR, converted to Rs/gram and level-calibrated to
+the genuine MCX GOLDPETAL settle of 04-Dec-2026 (Rs 13,000/g, taken from MCX's own
+published bhavcopy). 2,999 bars, 2015-01-02 → 2026-12-04. See `data/SOURCES.txt`
+for provenance, method, and why MCX's site API couldn't be scraped directly
+(needs a browser session; capped at 365 days/query anyway). For exact MCX prints,
+drop your own bhavcopy CSVs in via `--csv`.
 
 ## Why this champion (from the backtests)
 

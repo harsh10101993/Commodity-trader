@@ -1,17 +1,23 @@
-"""Backtest all 8 strategies on a daily OHLC CSV. Next-bar-open execution, costs included.
+"""Backtest all 8 strategies on daily OHLC (real MCX-calibrated data by default).
 
 Usage:
-  python backtest.py --csv goldpetal_daily.csv --capital 200000 --leverage 1
-  python backtest.py --synthetic --years 10   # quick demo without data
+  python backtest.py                              # real data (data/*.csv), 12y
+  python backtest.py --csv goldpetal_daily.csv --capital 200000
+  python backtest.py --synthetic --years 10       # demo data, no download needed
 
 CSV format: date,open,high,low,close  (date YYYY-MM-DD)
 """
 
 import argparse
+import os
+
 import numpy as np
 import pandas as pd
 
 from strategies import add_indicators, signal
+
+DATA_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data",
+                        "goldpetal_mcx_proxy_daily.csv")
 
 STRATS = ["buyhold", "sma50_200", "ema_atr", "rsi", "macd", "boll", "supertrend", "champion"]
 NAMES = {
@@ -105,7 +111,9 @@ def main():
     ap.add_argument("--leverage", type=float, default=1.0)
     args = ap.parse_args()
 
-    df = synthetic(args.years) if (args.synthetic or not args.csv) else load_csv(args.csv)
+    df = load_csv(args.csv) if args.csv else (
+        synthetic(args.years) if (args.synthetic or not os.path.exists(DATA_CSV))
+        else load_csv(DATA_CSV))
     dfi = add_indicators(df, {})
     rows = []
     for sid in STRATS:
